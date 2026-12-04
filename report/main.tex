@@ -1,0 +1,280 @@
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\graphicspath{{figs/}}
+\hyphenation{histo-pato-ló-gi-cas}
+
+\begin{document}
+
+\title{PathoShift-CRC: Robustez de um Classificador Clássico de Tecido Colorretal a Perturbações de Aquisição}
+
+\author{\IEEEauthorblockN{Guilherme Oliveira Figueiredo}
+\IEEEauthorblockA{guioliveira1413@gmail.com}
+\and
+\IEEEauthorblockN{Pedro Júlio Silva Sucupira}
+\IEEEauthorblockA{pedro41julio@gmail.com}
+\and
+\IEEEauthorblockN{Rodrigo de Souza Gomes}
+\IEEEauthorblockA{rodsouzax@gmail.com}
+\and
+\IEEEauthorblockA{Disciplina de Processamento de Imagens --- 2026.2}}
+
+\maketitle
+
+\begin{abstract}
+Classificamos \emph{tiles} H\&E de tecido colorretal em nove classes com descritores clássicos
+de cor e textura (HSV, LAB, LBP, GLCM e foco) e um classificador de \emph{gradient boosting}.
+O baseline alcança F1-macro de 0{,}967 na validação, mas cai para 0{,}708 sob as perturbações
+oficiais de brilho/contraste, JPEG, desfoque e ruído. Avaliamos, numa ablação controlada,
+padronização de cor em LAB, filtro de mediana e aumentação com perturbações sintéticas.
+A configuração escolhida sem uso do conjunto de robustez (mediana $3\times3$ + aumentação)
+mantém 0{,}965 na validação e alcança 0{,}923 na robustez, reduzindo a queda de F1-macro de
+0{,}259 para 0{,}042. A padronização de cor, ao contrário do esperado, piorou o resultado na validação.
+Os resultados são experimentais e não têm valor diagnóstico.
+\end{abstract}
+
+\section{Objetivo e hipótese}
+Imagens de patologia variam em cor, iluminação, foco e compressão conforme o laboratório e o
+\emph{scanner}. Um classificador que só funciona nas condições de treino é frágil. Nossa pergunta:
+\textbf{um pré-processamento que atenua ruído, combinado à aumentação com perturbações
+sintéticas, reduz a queda de F1-macro entre a validação e o conjunto de robustez, sem perder
+desempenho na validação limpa?} Avaliamos também a hipótese de que a padronização de cor em LAB
+protege contra variações de brilho/contraste.
+
+\section{Dados e partições}
+Usamos o pacote PathoShift-CRC, subconjunto do NCT-CRC-HE-100K-NONORM~\cite{kather2018zenodo,kather2019}:
+9.000 imagens de treino e 2.250 de validação, todas $224\times224$ RGB, balanceadas (1.000 e 250 por classe)
+nas classes ADI, BACK, DEB, LYM, MUC, MUS, NORM, STR e TUM. Verificamos que não há
+\texttt{image\_id} em comum entre treino e validação. O \texttt{robustness.csv} aplica a cada imagem de
+validação uma de quatro perturbações com parâmetros fixos: brilho/contraste ($b{=}0{,}15$, $c{=}1{,}2$),
+JPEG (qualidade 35), desfoque gaussiano ($\sigma{=}1{,}2$) e ruído gaussiano ($\sigma{=}12$), cada uma com
+cerca de 562 imagens. Como o enunciado não fixa a fórmula de brilho/contraste, adotamos
+$x' = \mathrm{clip}((x-0{,}5)\,c + 0{,}5 + b)$, com $x\in[0,1]$.
+
+A Fig.~\ref{fig:eda} mostra que as classes têm assinaturas de cor e foco distintas. BACK e ADI são
+claras, pouco saturadas e com baixa variância do Laplaciano, isto é, pouca textura. LYM é a mais escura.
+TUM tem a maior energia de alta frequência. Essa dependência de luminosidade e de textura fina sugere,
+antes de qualquer experimento, que o baseline será sensível a brilho, desfoque e ruído.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{eda_examples.png}\\[2pt]
+\includegraphics[width=\linewidth]{eda_color_focus.png}
+\caption{Exemplos por classe (treino) e distribuição de luminosidade, componente $a^*$, saturação
+e foco (variância do Laplaciano, escala log) por classe.}
+\label{fig:eda}
+\end{figure}
+
+\section{Métodos}
+\subsection{Descritores (comuns a todas as configurações)}
+Cada imagem gera um vetor de 76 dimensões. São 38 de cor: histogramas HSV (16/8/8 \emph{bins}) e
+média e desvio de L, a e b. São 28 de textura LBP uniforme~\cite{ojala2002}, com $(P,R)=(8,1)$ e
+$(16,2)$, e 8 de GLCM~\cite{haralick1973}: contraste, homogeneidade, energia e correlação, com
+$d\in\{1,3\}$, média de 4 ângulos e 32 níveis de cinza. Por fim, 2 de foco: log da variância do
+Laplaciano e magnitude média do gradiente de Sobel.
+
+\subsection{Baseline}
+O baseline usa os descritores da imagem original, sem pré-processamento nem aumentação. Comparamos
+regressão logística (com padronização) e \emph{HistGradientBoosting} (300 iterações, taxa 0{,}1,
+\texttt{seed}=42). Escolhemos o segundo pelo F1-macro na validação: 0{,}967 contra 0{,}932.
+
+\subsection{Proposta de processamento}
+\textbf{(a) Padronização de cor LAB (\texttt{lab\_norm})}, no estilo de Reinhard~\cite{reinhard2001}:
+cada canal da imagem é levado à média e ao desvio de referência, estimados \emph{apenas} no treino.
+A hipótese é remover deslocamentos globais de brilho, contraste e cor.
+\textbf{(b) Mediana $3\times3$ (\texttt{denoise})}: o ruído gaussiano e os artefatos de bloco do JPEG
+criam micro-padrões que corrompem LBP e GLCM. A mediana os atenua e preserva as bordas dos núcleos.
+\textbf{(c) Aumentação}: cada imagem de treino ganha uma cópia com uma perturbação sorteada entre as
+quatro famílias, com parâmetros em faixas fixadas a priori: $b\in[-0{,}2;0{,}2]$, $c\in[0{,}8;1{,}3]$,
+qualidade JPEG de 25 a 70, $\sigma_{\text{blur}}\in[0{,}6;1{,}6]$ e $\sigma_{\text{ruído}}\in[6;16]$.
+A aumentação dobra o treino para 18.000 amostras. A literatura de H\&E aponta a aumentação como
+alternativa ou complemento à normalização~\cite{tellez2019}.
+
+\section{Protocolo}
+O \texttt{robustness.csv} foi usado \textbf{somente} na avaliação final. Para escolher a configuração sem
+usá-lo, criamos uma \emph{validação perturbada interna} (\texttt{valpert}): as mesmas 2.250 imagens de
+validação, cada uma com uma perturbação sorteada pelo mesmo gerador da aumentação, mas com
+\emph{seeds} disjuntas ($2\cdot10^6+i$, contra $10^6+i$ no treino e $2026\ldots$ nas oficiais).
+Antes de rodar, fixamos duas regras: (i) o baseline é o melhor classificador sem pré-processamento e
+sem aumentação, segundo o F1-macro na validação; (ii) a proposta é a configuração com maior média de
+F1-macro entre validação e \texttt{valpert}. A ablação completa tem 2 classificadores $\times$
+4 pré-processamentos $\times$ com e sem aumentação, totalizando 16 configurações. Reportamos acurácia,
+F1-macro, F1 por classe, matriz de confusão, a queda de F1-macro entre validação e robustez, e o
+erro de calibração esperado (ECE, 10 \emph{bins}), porque a \texttt{confidence} entregue é a
+probabilidade da classe predita. As métricas oficiais foram conferidas com o avaliador
+\texttt{evaluate\_pathoshift\_crc.mjs}.
+
+\section{Resultados}
+\begin{table}[t]
+\centering
+\caption{Ablação (F1-macro). Seleção feita apenas com val e valpert; a coluna Robustez foi
+calculada depois, só para baseline e proposta.}
+\label{tab:ablation}
+\begin{tabular}{llccc}
+\toprule
+Pré-proc. & Aum. & Val & Valpert & Robustez\\
+\midrule
+\multicolumn{5}{l}{\emph{HistGradientBoosting}}\\
+nenhum (\textbf{baseline}) & não & \textbf{0,967} & 0,763 & 0,708\\
+nenhum & sim & 0,957 & 0,924 & --\\
+lab\_norm & não & 0,955 & 0,777 & --\\
+lab\_norm & sim & 0,951 & 0,911 & --\\
+denoise & não & 0,964 & 0,842 & --\\
+denoise (\textbf{proposta}) & sim & 0,965 & \textbf{0,937} & \textbf{0,923}\\
+lab\_norm+denoise & não & 0,953 & 0,795 & --\\
+lab\_norm+denoise & sim & 0,947 & 0,923 & --\\
+\midrule
+\multicolumn{5}{l}{\emph{Regressão logística}}\\
+nenhum & não & 0,932 & 0,663 & --\\
+denoise & sim & 0,926 & 0,896 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Resultado final: validação vs.\ robustez oficial (2.250 imagens cada).}
+\label{tab:final}
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Validação} & \multicolumn{2}{c}{Robustez} & Queda & ECE\\
+ & Acc & F1 & Acc & F1 & F1 & rob.\\
+\midrule
+Baseline & 0,967 & 0,967 & 0,708 & 0,708 & 0,259 & 0,221\\
+Proposta & 0,964 & 0,965 & 0,923 & 0,923 & \textbf{0,042} & \textbf{0,027}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_f1_by_perturbation.png}
+\caption{F1-macro por condição no conjunto de robustez oficial.}
+\label{fig:pert}
+\end{figure}
+
+A Tabela~\ref{tab:ablation} separa os efeitos. \textbf{Aumentação} é o fator dominante: sozinha, leva o
+F1 em \texttt{valpert} de 0{,}763 para 0{,}924. \textbf{A mediana} ajuda nas duas situações. Sem
+aumentação, o F1 sob ruído em \texttt{valpert} sobe de 0{,}615 para 0{,}879. Com aumentação, ela
+acrescenta mais 0{,}012 em \texttt{valpert} e recupera o F1 da validação limpa, de 0{,}957 para 0{,}965.
+\textbf{A padronização LAB} melhora brilho/contraste quando não há aumentação (0{,}841 para 0{,}869
+em \texttt{valpert}), mas reduz o F1 na validação em todas as combinações. Por isso a hipótese (a) foi
+rejeitada: ao forçar cada imagem à mesma média e ao mesmo desvio, ela apaga informação que distingue
+classes, como a luminosidade de ADI e BACK e a escuridão de LYM (Fig.~\ref{fig:eda}).
+
+Na avaliação final (Tabela~\ref{tab:final}, Fig.~\ref{fig:pert}), a proposta reduz a queda de F1-macro de
+0{,}259 (26,8\%) para 0{,}042 (4,3\%), com custo de 0{,}003 na validação. Os maiores ganhos estão em ruído
+(0{,}557 para 0{,}935) e desfoque (0{,}631 para 0{,}925). A família mais difícil continua sendo
+brilho/contraste (0{,}878). A calibração também melhora. O baseline erra com confiança média de 0{,}87,
+e seu ECE na robustez é 0{,}221. A proposta tem ECE de 0{,}027, e seus erros têm confiança média de 0{,}73.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.75\linewidth]{res_calibration.png}
+\caption{Diagrama de confiabilidade: acurácia observada em função da confiança média, por faixa.
+A diagonal tracejada corresponde à calibração perfeita.}
+\label{fig:calib}
+\end{figure}
+
+A Fig.~\ref{fig:calib} mostra a calibração em detalhe. A maior parte das predições está na faixa de
+confiança acima de 0{,}9, que domina o ECE. As faixas abaixo de 0{,}8 têm poucas imagens e, por isso,
+oscilam bastante. Na faixa de confiança acima de 0{,}9, as duas configurações acertam 98\% na validação limpa, e a
+proposta acerta 97{,}6\% na robustez. Já o baseline na robustez acerta só 76{,}9\% nessa faixa, que
+reúne 79\% das suas predições: ele continua atribuindo confiança próxima de 1 a predições que erram
+com frequência. Ou seja, a perturbação degrada a acurácia
+sem reduzir a confiança. Para uso prático, isso importa tanto quanto o F1: uma confiança calibrada
+permite sinalizar casos duvidosos para revisão, enquanto uma confiança inflada esconde os erros.
+
+\section{Análise de erros}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_confusion.png}
+\caption{Matrizes de confusão normalizadas por linha.}
+\label{fig:cm}
+\end{figure}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{res_examples_robustness.png}
+\caption{Proposta no conjunto de robustez: acertos de alta confiança (linha 1) e os erros mais confiantes (linhas 2--3).}
+\label{fig:ex}
+\end{figure*}
+
+No baseline, os erros mais frequentes na robustez são ADI$\to$BACK (93 casos), NORM$\to$TUM (61) e
+NORM$\to$MUC (42). O aumento de brilho e contraste satura o tecido adiposo, que já é quase branco, e
+o torna indistinguível do fundo. O ruído, por sua vez, cria textura falsa e desloca NORM para classes
+de textura densa. Na proposta (Fig.~\ref{fig:cm}), os erros caem de 656 para 174. Os que restam
+concentram-se entre classes morfologicamente próximas: TUM$\to$NORM (14), STR$\to$MUS (13),
+STR$\to$TUM (12) e MUC$\to$NORM (11). STR, TUM e NORM já eram as classes de menor F1 na validação
+limpa (0{,}925 a 0{,}941), o que indica um limite dos descritores, e não só das perturbações. A
+Fig.~\ref{fig:ex} mostra dois padrões. No primeiro, brilho/contraste leva regiões quase vazias ao
+branco puro (MUC$\to$ADI, ADI$\to$BACK); nesses casos a informação foi de fato destruída, e nenhum
+pré-processamento a recupera. No segundo, estroma e músculo, ambos fibrosos e eosinofílicos, são
+confundidos quando o desfoque ou o ruído removem a textura fina que os separa.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_f1_by_class.png}
+\caption{F1 por classe na validação (val) e na robustez (rob), para baseline e proposta.}
+\label{fig:f1class}
+\end{figure}
+
+A Fig.~\ref{fig:f1class} detalha o efeito por classe. No baseline, a robustez derruba sobretudo MUC
+(de 0{,}970 para 0{,}585), TUM (0{,}943 para 0{,}598), STR (0{,}925 para 0{,}618) e NORM (0{,}950 para
+0{,}624). LYM é a mais estável (0{,}919), provavelmente porque sua assinatura, núcleos escuros e densos,
+resiste a brilho, ruído e desfoque moderados. Na proposta, todas as classes ficam acima de 0{,}85 na
+robustez: ADI e BACK voltam a 0{,}974 e 0{,}986, e as piores passam a ser STR (0{,}859), TUM (0{,}873)
+e NORM (0{,}890). São as mesmas três classes de menor F1 na validação limpa. Ou seja, depois da
+proposta, o erro residual vem mais da semelhança morfológica entre essas classes do que das perturbações.
+
+\section{Limitações}
+(i) A divisão treino/validação é estratificada por classe, mas \textbf{não por paciente}: o dataset não
+identifica pacientes por \emph{tile}, então tiles de um mesmo paciente podem estar nos dois lados, e o
+desempenho tende a ser otimista. (ii) As faixas de aumentação foram escolhidas conhecendo as
+\emph{famílias} de perturbação do \texttt{robustness.csv}, e os parâmetros oficiais caem dentro delas.
+O ganho mede robustez a mudanças \emph{conhecidas}; perturbações de outro tipo, como variação real de
+coloração entre laboratórios ou o conjunto externo CRC-VAL-HE-7K, não foram testadas. (iii) A
+interpretação da fórmula de brilho/contraste é nossa. (iv) Os descritores são globais, sem contexto
+espacial; redes convolucionais pré-treinadas provavelmente separariam melhor STR, MUS e TUM.
+(v) Não há validação clínica: o trabalho não deve ser usado para diagnóstico, e acurácia em
+\emph{tiles} não equivale a desempenho em lâminas inteiras nem em pacientes.
+
+\section{Reprodutibilidade e custo}
+O código, o README com os comandos e as \emph{seeds}, e o \texttt{requirements.txt} (Python 3.14,
+scikit-learn 1.9, scikit-image 0.26, OpenCV 5.1) acompanham a entrega. O hardware foi um AMD Ryzen 5
+2500U (4 núcleos/8 \emph{threads}, 11~GiB de RAM), \textbf{sem GPU}. A extração das features de treino
+levou cerca de 15~min para os quatro pré-processamentos juntos, e o ajuste do modelo final levou 22~s.
+A inferência completa, que lê as imagens, aplica perturbação e pré-processamento, extrai features e
+classifica, levou 66~s na validação e 55~s na robustez, abaixo do limite de 10~min.
+
+\section{Desenvolvimento nesta entrega}
+O grupo não tinha código da primeira etapa. Todos os componentes foram desenvolvidos nesta entrega:
+EDA, baseline, proposta, protocolo e análise de erros.
+
+\section{AI-Assisted Engineering}
+% TODO: o grupo deve revisar e confirmar este texto
+Usamos o assistente Claude Code (modelo Claude Opus 5.5, Anthropic) para estruturar partes do código e fazer correções, redigir
+\emph{scripts} de experimentos e figuras, e fazer um primeiro rascunho deste relatório. Nenhum dado
+do conjunto de robustez nem imagem foi usado para treinar modelos externos, e toda a execução foi
+local. Para verificar os resultados, (i) conferimos todas as métricas com o avaliador oficial;
+(ii) inspecionamos visualmente as perturbações e os pré-processamentos (Fig.~\ref{fig:ex});
+(iii) checamos que não há sobreposição entre treino e validação e que as \emph{seeds} internas são
+disjuntas das oficiais; e (iv) revisamos o código e reexecutamos o \emph{pipeline} a partir do README.
+Não usamos modelos pré-treinados nem dados externos.
+
+\begin{thebibliography}{9}
+\bibitem{kather2018zenodo} J.~N. Kather, N.~Halama, and A.~Marx, ``100,000 histological images of human colorectal cancer and healthy tissue,'' Zenodo, 2018, doi:10.5281/zenodo.1214456.
+\bibitem{kather2019} J.~N. Kather \emph{et al.}, ``Predicting survival from colorectal cancer histology slides using deep learning: A retrospective multicenter study,'' \emph{PLOS Medicine}, vol.~16, no.~1, e1002730, 2019.
+\bibitem{ojala2002} T.~Ojala, M.~Pietikäinen, and T.~Mäenpää, ``Multiresolution gray-scale and rotation invariant texture classification with local binary patterns,'' \emph{IEEE TPAMI}, vol.~24, no.~7, pp.~971--987, 2002.
+\bibitem{haralick1973} R.~M. Haralick, K.~Shanmugam, and I.~Dinstein, ``Textural features for image classification,'' \emph{IEEE Trans. SMC}, vol.~3, no.~6, pp.~610--621, 1973.
+\bibitem{reinhard2001} E.~Reinhard, M.~Ashikhmin, B.~Gooch, and P.~Shirley, ``Color transfer between images,'' \emph{IEEE CG\&A}, vol.~21, no.~5, pp.~34--41, 2001.
+\bibitem{tellez2019} D.~Tellez \emph{et al.}, ``Quantifying the effects of data augmentation and stain color normalization in convolutional neural networks for computational pathology,'' \emph{Medical Image Analysis}, vol.~58, 101544, 2019.
+\end{thebibliography}
+
+\end{document}
