@@ -1,0 +1,10 @@
+{
+  "train_seconds": 22.0,
+  "train_samples": 18000,
+  "inference_seconds_validation": 65.8,
+  "inference_seconds_robustness": 55.3,
+  "cpu": "AMD64 Family 23 Model 17 Stepping 0, AuthenticAMD",
+  "machine": "AMD64",
+  "python": "3.14.6",
+  "gpu": "nao utilizada"
+}
