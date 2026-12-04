@@ -1,0 +1,14 @@
+{
+  "mean": [
+    168.25950622558594,
+    148.1048126220703,
+    118.321044921875
+  ],
+  "std": [
+    33.215484619140625,
+    7.246603965759277,
+    5.469252586364746
+  ],
+  "n_images": 9000,
+  "source": "train.csv (media das medias e dos desvios por imagem, LAB OpenCV uint8)"
+}
