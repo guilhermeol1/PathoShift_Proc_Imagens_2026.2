@@ -1,0 +1,13 @@
+label,predicted_label,perturbation,0
+STR,MUS,brightness_contrast,9
+MUC,NORM,brightness_contrast,7
+TUM,NORM,brightness_contrast,7
+STR,DEB,brightness_contrast,6
+LYM,TUM,jpeg,6
+STR,TUM,gaussian_blur,5
+STR,TUM,brightness_contrast,4
+MUC,STR,gaussian_noise,4
+NORM,MUC,brightness_contrast,4
+NORM,TUM,brightness_contrast,4
+TUM,MUS,gaussian_blur,3
+MUS,STR,gaussian_noise,3
