@@ -1,0 +1,34 @@
+features train: 912s
+features train_aug: 846s
+features val: 213s
+features valpert: 204s
+{'classifier': 'logreg', 'preprocessing': 'none', 'augmentation': False, 'fit_seconds': 4.2, 'val_acc': 0.932, 'val_f1': 0.9322, 'valpert_acc': 0.6569, 'valpert_f1': 0.6628, 'valpert_f1_brightness_contrast': 0.6872, 'valpert_f1_gaussian_blur': 0.654, 'valpert_f1_gaussian_noise': 0.3585, 'valpert_f1_jpeg': 0.8476, 'mean_f1': 0.7975}
+{'classifier': 'logreg', 'preprocessing': 'none', 'augmentation': True, 'fit_seconds': 2.3, 'val_acc': 0.9276, 'val_f1': 0.9278, 'valpert_acc': 0.8787, 'valpert_f1': 0.8788, 'valpert_f1_brightness_contrast': 0.86, 'valpert_f1_gaussian_blur': 0.8775, 'valpert_f1_gaussian_noise': 0.8799, 'valpert_f1_jpeg': 0.8984, 'mean_f1': 0.9033}
+{'classifier': 'logreg', 'preprocessing': 'lab_norm', 'augmentation': False, 'fit_seconds': 1.5, 'val_acc': 0.9084, 'val_f1': 0.9085, 'valpert_acc': 0.6787, 'valpert_f1': 0.6847, 'valpert_f1_brightness_contrast': 0.8276, 'valpert_f1_gaussian_blur': 0.6375, 'valpert_f1_gaussian_noise': 0.296, 'valpert_f1_jpeg': 0.8396, 'mean_f1': 0.7966}
+{'classifier': 'logreg', 'preprocessing': 'lab_norm', 'augmentation': True, 'fit_seconds': 2.4, 'val_acc': 0.9027, 'val_f1': 0.903, 'valpert_acc': 0.8671, 'valpert_f1': 0.8672, 'valpert_f1_brightness_contrast': 0.8592, 'valpert_f1_gaussian_blur': 0.8766, 'valpert_f1_gaussian_noise': 0.8492, 'valpert_f1_jpeg': 0.8828, 'mean_f1': 0.8851}
+{'classifier': 'logreg', 'preprocessing': 'denoise', 'augmentation': False, 'fit_seconds': 1.6, 'val_acc': 0.9333, 'val_f1': 0.9334, 'valpert_acc': 0.6871, 'valpert_f1': 0.6939, 'valpert_f1_brightness_contrast': 0.6979, 'valpert_f1_gaussian_blur': 0.7153, 'valpert_f1_gaussian_noise': 0.4681, 'valpert_f1_jpeg': 0.7854, 'mean_f1': 0.8136}
+{'classifier': 'logreg', 'preprocessing': 'denoise', 'augmentation': True, 'fit_seconds': 2.1, 'val_acc': 0.9253, 'val_f1': 0.9256, 'valpert_acc': 0.896, 'valpert_f1': 0.8959, 'valpert_f1_brightness_contrast': 0.8757, 'valpert_f1_gaussian_blur': 0.8928, 'valpert_f1_gaussian_noise': 0.9157, 'valpert_f1_jpeg': 0.8987, 'mean_f1': 0.9108}
+{'classifier': 'logreg', 'preprocessing': 'lab_norm+denoise', 'augmentation': False, 'fit_seconds': 0.7, 'val_acc': 0.9116, 'val_f1': 0.9118, 'valpert_acc': 0.7262, 'valpert_f1': 0.7216, 'valpert_f1_brightness_contrast': 0.8436, 'valpert_f1_gaussian_blur': 0.7409, 'valpert_f1_gaussian_noise': 0.4729, 'valpert_f1_jpeg': 0.7801, 'mean_f1': 0.8167}
+{'classifier': 'logreg', 'preprocessing': 'lab_norm+denoise', 'augmentation': True, 'fit_seconds': 2.0, 'val_acc': 0.9107, 'val_f1': 0.9111, 'valpert_acc': 0.872, 'valpert_f1': 0.8716, 'valpert_f1_brightness_contrast': 0.861, 'valpert_f1_gaussian_blur': 0.8793, 'valpert_f1_gaussian_noise': 0.8761, 'valpert_f1_jpeg': 0.867, 'mean_f1': 0.8914}
+{'classifier': 'hgb', 'preprocessing': 'none', 'augmentation': False, 'fit_seconds': 29.7, 'val_acc': 0.9671, 'val_f1': 0.9672, 'valpert_acc': 0.7622, 'valpert_f1': 0.7634, 'valpert_f1_brightness_contrast': 0.8413, 'valpert_f1_gaussian_blur': 0.6802, 'valpert_f1_gaussian_noise': 0.6154, 'valpert_f1_jpeg': 0.8997, 'mean_f1': 0.8653}
+{'classifier': 'hgb', 'preprocessing': 'none', 'augmentation': True, 'fit_seconds': 28.9, 'val_acc': 0.9564, 'val_f1': 0.9565, 'valpert_acc': 0.924, 'valpert_f1': 0.9244, 'valpert_f1_brightness_contrast': 0.9078, 'valpert_f1_gaussian_blur': 0.9365, 'valpert_f1_gaussian_noise': 0.9178, 'valpert_f1_jpeg': 0.9327, 'mean_f1': 0.9405}
+{'classifier': 'hgb', 'preprocessing': 'lab_norm', 'augmentation': False, 'fit_seconds': 34.5, 'val_acc': 0.9551, 'val_f1': 0.9552, 'valpert_acc': 0.7773, 'valpert_f1': 0.7774, 'valpert_f1_brightness_contrast': 0.8691, 'valpert_f1_gaussian_blur': 0.7214, 'valpert_f1_gaussian_noise': 0.6183, 'valpert_f1_jpeg': 0.8897, 'mean_f1': 0.8663}
+{'classifier': 'hgb', 'preprocessing': 'lab_norm', 'augmentation': True, 'fit_seconds': 27.3, 'val_acc': 0.9507, 'val_f1': 0.9509, 'valpert_acc': 0.9111, 'valpert_f1': 0.9113, 'valpert_f1_brightness_contrast': 0.914, 'valpert_f1_gaussian_blur': 0.9114, 'valpert_f1_gaussian_noise': 0.8997, 'valpert_f1_jpeg': 0.919, 'mean_f1': 0.9311}
+{'classifier': 'hgb', 'preprocessing': 'denoise', 'augmentation': False, 'fit_seconds': 31.4, 'val_acc': 0.964, 'val_f1': 0.964, 'valpert_acc': 0.8404, 'valpert_f1': 0.842, 'valpert_f1_brightness_contrast': 0.8638, 'valpert_f1_gaussian_blur': 0.7404, 'valpert_f1_gaussian_noise': 0.8792, 'valpert_f1_jpeg': 0.8911, 'mean_f1': 0.903}
+{'classifier': 'hgb', 'preprocessing': 'denoise', 'augmentation': True, 'fit_seconds': 23.9, 'val_acc': 0.9644, 'val_f1': 0.9645, 'valpert_acc': 0.9364, 'valpert_f1': 0.9367, 'valpert_f1_brightness_contrast': 0.9229, 'valpert_f1_gaussian_blur': 0.9344, 'valpert_f1_gaussian_noise': 0.946, 'valpert_f1_jpeg': 0.943, 'mean_f1': 0.9506}
+{'classifier': 'hgb', 'preprocessing': 'lab_norm+denoise', 'augmentation': False, 'fit_seconds': 32.2, 'val_acc': 0.9524, 'val_f1': 0.9526, 'valpert_acc': 0.7951, 'valpert_f1': 0.7952, 'valpert_f1_brightness_contrast': 0.8827, 'valpert_f1_gaussian_blur': 0.7192, 'valpert_f1_gaussian_noise': 0.7177, 'valpert_f1_jpeg': 0.8607, 'mean_f1': 0.8739}
+{'classifier': 'hgb', 'preprocessing': 'lab_norm+denoise', 'augmentation': True, 'fit_seconds': 30.0, 'val_acc': 0.9467, 'val_f1': 0.9468, 'valpert_acc': 0.9231, 'valpert_f1': 0.9232, 'valpert_f1_brightness_contrast': 0.9199, 'valpert_f1_gaussian_blur': 0.9203, 'valpert_f1_gaussian_noise': 0.9305, 'valpert_f1_jpeg': 0.9234, 'mean_f1': 0.935}
+{
+  "baseline": {
+    "classifier": "hgb",
+    "preprocessing": "none",
+    "augmentation": false
+  },
+  "proposal": {
+    "classifier": "hgb",
+    "preprocessing": "denoise",
+    "augmentation": true
+  },
+  "rule": "baseline: melhor val_f1 sem prep/aug; proposta: maior media(val_f1, valpert_f1)"
+}
+total 2439s

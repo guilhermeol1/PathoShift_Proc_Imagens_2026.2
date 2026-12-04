@@ -1,0 +1,13 @@
+{
+  "baseline": {
+    "classifier": "hgb",
+    "preprocessing": "none",
+    "augmentation": false
+  },
+  "proposal": {
+    "classifier": "hgb",
+    "preprocessing": "denoise",
+    "augmentation": true
+  },
+  "rule": "baseline: melhor val_f1 sem prep/aug; proposta: maior media(val_f1, valpert_f1)"
+}
