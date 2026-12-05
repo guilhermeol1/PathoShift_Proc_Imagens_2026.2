@@ -37,7 +37,13 @@ def load_manifest(name: str) -> pd.DataFrame:
 def read_rgb(rel_path: str) -> np.ndarray:
     """Lê um tile TIFF como RGB uint8 (224x224x3)."""
     full = data_root() / rel_path
-    img = cv2.imread(str(full), cv2.IMREAD_COLOR)
+    # np.fromfile + imdecode em vez de cv2.imread: no Windows, cv2.imread
+    # não abre caminhos com acentos ou outros caracteres fora do ASCII.
+    try:
+        buf = np.fromfile(full, dtype=np.uint8)
+    except OSError as exc:
+        raise FileNotFoundError(full) from exc
+    img = cv2.imdecode(buf, cv2.IMREAD_COLOR)
     if img is None:
-        raise FileNotFoundError(full)
+        raise ValueError(f"não foi possível decodificar a imagem: {full}")
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
