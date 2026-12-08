@@ -1,4 +1,4 @@
-"""Calcula a referência LAB (média/desvio por canal) usada em lab_norm, só com train.csv."""
+"""Calcula a referência LAB do conjunto de treino."""
 import json
 import sys
 from pathlib import Path
@@ -13,6 +13,7 @@ from pathoshift.data import PROJECT_ROOT, load_manifest, read_rgb
 
 
 def stats(path):
+    """Média e desvio LAB de uma imagem."""
     lab = cv2.cvtColor(read_rgb(path), cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32)
     return np.concatenate([lab.mean(0), lab.std(0)])
 

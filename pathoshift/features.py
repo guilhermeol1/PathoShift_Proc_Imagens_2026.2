@@ -1,11 +1,4 @@
-"""Descritores clássicos de cor e textura (vetor de 76 dimensões).
-
-Cor  (38): histogramas HSV (H 16, S 8, V 8 bins) + média/desvio LAB (6)
-LBP  (28): padrões binários locais uniformes, (P=8,R=1) e (P=16,R=2)
-GLCM (8):  contraste, homogeneidade, energia e correlação, d=1 e d=3,
-           média sobre 4 ângulos, cinza quantizado em 32 níveis
-Foco (2):  variância do Laplaciano e magnitude média do gradiente (Sobel)
-"""
+"""Extração de features de cor e textura (76 dimensões)."""
 from __future__ import annotations
 
 import cv2
@@ -14,6 +7,7 @@ from skimage.feature import graycomatrix, graycoprops, local_binary_pattern
 
 
 def color_features(img: np.ndarray) -> np.ndarray:
+    """Histogramas HSV e estatísticas LAB."""
     hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
     h = cv2.calcHist([hsv], [0], None, [16], [0, 180]).ravel()
     s = cv2.calcHist([hsv], [1], None, [8], [0, 256]).ravel()
@@ -24,6 +18,7 @@ def color_features(img: np.ndarray) -> np.ndarray:
 
 
 def lbp_features(gray: np.ndarray) -> np.ndarray:
+    """Histogramas LBP uniformes."""
     out = []
     for p, r in ((8, 1), (16, 2)):
         codes = local_binary_pattern(gray, p, r, method="uniform")
@@ -33,6 +28,7 @@ def lbp_features(gray: np.ndarray) -> np.ndarray:
 
 
 def glcm_features(gray: np.ndarray) -> np.ndarray:
+    """Propriedades da matriz de coocorrência (GLCM)."""
     q = (gray // 8).astype(np.uint8)  # 32 níveis
     glcm = graycomatrix(q, distances=[1, 3], angles=[0, np.pi / 4, np.pi / 2, 3 * np.pi / 4],
                         levels=32, symmetric=True, normed=True)
@@ -41,6 +37,7 @@ def glcm_features(gray: np.ndarray) -> np.ndarray:
 
 
 def focus_features(gray: np.ndarray) -> np.ndarray:
+    """Medidas de nitidez (Laplaciano e Sobel)."""
     g = gray.astype(np.float32)
     lap = cv2.Laplacian(g, cv2.CV_32F).var()
     gx = cv2.Sobel(g, cv2.CV_32F, 1, 0)
@@ -49,6 +46,7 @@ def focus_features(gray: np.ndarray) -> np.ndarray:
 
 
 def extract(img: np.ndarray) -> np.ndarray:
+    """Vetor completo de features da imagem."""
     gray = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY)
     return np.concatenate([color_features(img), lbp_features(gray), glcm_features(gray),
                            focus_features(gray)]).astype(np.float32)

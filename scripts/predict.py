@@ -1,15 +1,6 @@
-"""Treina a configuração escolhida e gera os CSVs de predição no contrato oficial.
+"""Treina a configuração escolhida e gera as predições.
 
-Uso:
-  python scripts/predict.py --config baseline
-  python scripts/predict.py --config proposal
-
-As configurações vêm de results/selection.json (gerado por run_experiments.py).
-Saída em outputs/<config>/:
-  predictions_validation.csv, predictions_robustness.csv  (contrato da Seção 11.2)
-  details_validation.csv, details_robustness.csv          (rótulo, perturbação, probabilidades)
-  model.joblib, timing.json
-A configuração `proposal` também é copiada para a raiz do projeto (entrega).
+Uso: python scripts/predict.py --config {baseline,proposal}
 """
 import argparse
 import json
@@ -39,7 +30,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     print("config:", cfg, flush=True)
 
-    # Treino (features do treino vêm do cache gerado em run_experiments.py)
+    # Treino
     prep = cfg["preprocessing"]
     X = set_features("train")[prep]
     Y = build_set("train").label.values
@@ -51,7 +42,7 @@ def main():
     timing = {"train_seconds": round(time.time() - t, 1), "train_samples": int(len(Y))}
     joblib.dump(model, out / "model.joblib")
 
-    # Inferência: lê as imagens, aplica perturbação (robustez) e pré-processamento, do zero.
+    # Inferência
     for split, fname in (("val", "validation"), ("robust", "robustness")):
         df = build_set(split)
         t = time.time()

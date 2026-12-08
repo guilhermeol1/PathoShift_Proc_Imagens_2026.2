@@ -1,13 +1,4 @@
-"""Perturbações determinísticas do robustness.csv e geradores aleatórios
-(com seed) usados na aumentação de treino e na validação perturbada interna.
-
-Interpretação adotada (o enunciado não fixa as fórmulas), sobre x em [0, 1]:
-  brightness_contrast: x' = clip((x - 0.5) * contrast + 0.5 + brightness)
-  jpeg:                codificação/decodificação JPEG (OpenCV) com `quality`
-  gaussian_blur:       filtro gaussiano isotrópico com desvio `sigma` (pixels)
-  gaussian_noise:      x' = clip(x + N(0, stddev)), stddev na escala 0-255,
-                       gerado com numpy.random.default_rng(seed)
-"""
+"""Perturbações de imagem (robustez e aumentação)."""
 from __future__ import annotations
 
 import cv2
@@ -17,6 +8,7 @@ FAMILIES = ["brightness_contrast", "jpeg", "gaussian_blur", "gaussian_noise"]
 
 
 def parse_params(text: str) -> dict[str, float]:
+    """Converte "chave=valor;..." em dicionário."""
     out: dict[str, float] = {}
     for part in filter(None, (text or "").split(";")):
         key, value = part.split("=")
@@ -25,10 +17,11 @@ def parse_params(text: str) -> dict[str, float]:
 
 
 def apply(img: np.ndarray, perturbation: str, params: dict[str, float], seed: int) -> np.ndarray:
-    """Aplica uma perturbação a uma imagem RGB uint8."""
+    """Aplica uma perturbação à imagem."""
     if perturbation in ("none", "", None):
         return img
     if perturbation == "brightness_contrast":
+        # x' = (x - 0.5) * contraste + 0.5 + brilho, com x em [0, 1]
         x = img.astype(np.float32) / 255.0
         x = (x - 0.5) * params["contrast"] + 0.5 + params["brightness"]
         return (np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)
@@ -47,12 +40,7 @@ def apply(img: np.ndarray, perturbation: str, params: dict[str, float], seed: in
 
 
 def random_perturbation(rng: np.random.Generator) -> tuple[str, dict[str, float]]:
-    """Sorteia família e parâmetros em faixas moderadas, fixadas a priori.
-
-    Usado (com seeds próprias, distintas das do robustness.csv) para:
-      - aumentação do treino;
-      - a "validação perturbada" interna usada na seleção de configuração.
-    """
+    """Sorteia uma perturbação e seus parâmetros."""
     family = FAMILIES[rng.integers(len(FAMILIES))]
     if family == "brightness_contrast":
         p = {"brightness": float(rng.uniform(-0.2, 0.2)), "contrast": float(rng.uniform(0.8, 1.3))}

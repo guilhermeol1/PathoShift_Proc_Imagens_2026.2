@@ -1,7 +1,4 @@
-"""Análise inicial: distribuição de classes, dimensões, exemplos, cor e foco.
-
-Saída: figures/eda_*.png e results/eda_stats.json
-"""
+"""Análise exploratória dos dados."""
 import json
 import sys
 from pathlib import Path
@@ -25,6 +22,7 @@ RES = PROJECT_ROOT / "results"
 
 
 def image_stats(path):
+    """Estatísticas de dimensão, cor e foco de uma imagem."""
     full = data_root() / path
     img = read_rgb(path)
     lab = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).reshape(-1, 3).astype(np.float32)
@@ -54,7 +52,7 @@ def main():
     (RES / "eda_stats.json").write_text(json.dumps(summary, indent=2, default=int))
     print(json.dumps(summary, indent=2, default=int))
 
-    # 1) Exemplos por classe (4 por classe, do treino)
+    # Exemplos por classe
     rng = np.random.default_rng(0)
     fig, axes = plt.subplots(4, 9, figsize=(13.5, 6.4))
     for j, c in enumerate(CLASSES):
@@ -69,7 +67,7 @@ def main():
     plt.savefig(FIG / "eda_examples.png", dpi=110)
     plt.close()
 
-    # 2) Cor e foco por classe (boxplots)
+    # Cor e foco por classe
     fig, axes = plt.subplots(1, 4, figsize=(15, 3.6))
     for ax, col, title in zip(axes, ["L_mean", "a_mean", "S_mean", "lap_var"],
                               ["Luminosidade L* média", "a* médio (verde-vermelho)", "Saturação média (HSV)",
@@ -84,7 +82,7 @@ def main():
     plt.savefig(FIG / "eda_color_focus.png", dpi=110)
     plt.close()
 
-    # 3) Distribuição de classes
+    # Distribuição de classes
     fig, ax = plt.subplots(figsize=(6, 3))
     x = np.arange(len(CLASSES))
     ax.bar(x - 0.2, [summary["per_class_train"][c] for c in CLASSES], 0.4, label="treino")
@@ -96,7 +94,7 @@ def main():
     plt.savefig(FIG / "eda_class_distribution.png", dpi=110)
     plt.close()
 
-    # 4) Perturbações oficiais e efeito do pré-processamento numa mesma imagem
+    # Perturbações e pré-processamento
     rb = load_manifest("robustness")
     row0 = rb.iloc[0]
     img = read_rgb(row0.path)

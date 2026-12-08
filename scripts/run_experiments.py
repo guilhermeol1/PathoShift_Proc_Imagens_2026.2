@@ -1,15 +1,4 @@
-"""Ablação completa: classificador x pré-processamento x aumentação.
-
-Avalia cada configuração em:
-  - val     (validation.csv original)
-  - valpert (validation.csv com perturbações sorteadas por NÓS, seeds próprias)
-O robustness.csv oficial NÃO é usado aqui.
-
-Regras fixadas antes de rodar:
-  1. Baseline = sem pré-processamento, sem aumentação; classificador com maior
-     F1-macro em val.
-  2. Proposta = configuração com maior média de F1-macro entre val e valpert.
-"""
+"""Ablação (classificador x pré-processamento x aumentação) e seleção das configurações."""
 import json
 import sys
 import time

@@ -1,4 +1,4 @@
-"""Leitura dos manifestos oficiais e das imagens TIFF."""
+"""Leitura dos manifestos e das imagens."""
 from __future__ import annotations
 
 import os
@@ -14,15 +14,12 @@ CLASSES = ["ADI", "BACK", "DEB", "LYM", "MUC", "MUS", "NORM", "STR", "TUM"]
 
 
 def data_root() -> Path:
-    """Raiz do pacote de imagens (a pasta que contém NCT-CRC-HE-100K-NONORM/).
-
-    Definida pela variável de ambiente PATHOSHIFT_DATA; padrão: ./data
-    """
+    """Pasta raiz das imagens (variável PATHOSHIFT_DATA, padrão ./data)."""
     return Path(os.environ.get("PATHOSHIFT_DATA", PROJECT_ROOT / "data"))
 
 
 def load_manifest(name: str) -> pd.DataFrame:
-    """Carrega train, validation ou robustness com uma coluna `path` uniforme."""
+    """Carrega um manifesto (train, validation ou robustness)."""
     df = pd.read_csv(MANIFEST_DIR / f"{name}.csv", dtype=str)
     if name == "robustness":
         df["path"] = df["source_image_path"]
@@ -35,10 +32,9 @@ def load_manifest(name: str) -> pd.DataFrame:
 
 
 def read_rgb(rel_path: str) -> np.ndarray:
-    """Lê um tile TIFF como RGB uint8 (224x224x3)."""
+    """Lê uma imagem como RGB."""
     full = data_root() / rel_path
-    # np.fromfile + imdecode em vez de cv2.imread: no Windows, cv2.imread
-    # não abre caminhos com acentos ou outros caracteres fora do ASCII.
+    # imdecode em vez de imread: suporta caminhos com acentos no Windows
     try:
         buf = np.fromfile(full, dtype=np.uint8)
     except OSError as exc:

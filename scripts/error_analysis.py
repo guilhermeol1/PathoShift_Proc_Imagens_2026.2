@@ -1,9 +1,4 @@
-"""Figuras e tabelas de resultados: matrizes de confusão, F1 por classe e por
-perturbação, queda val->robustez, calibração e exemplos de acertos/erros.
-
-Pré-requisito: outputs/baseline e outputs/proposal gerados por predict.py.
-Saída: figures/res_*.png, results/summary.json
-"""
+"""Análise de erros e figuras de resultados."""
 import json
 import sys
 from pathlib import Path
@@ -28,10 +23,12 @@ CONFIGS = ["baseline", "proposal"]
 
 
 def load(cfg, split):
+    """Carrega as predições detalhadas."""
     return pd.read_csv(OUT / cfg / f"details_{split}.csv")
 
 
 def ece(conf, correct, bins=10):
+    """Erro de calibração esperado (ECE)."""
     edges = np.linspace(0, 1, bins + 1)
     total = 0.0
     for lo, hi in zip(edges[:-1], edges[1:]):
@@ -66,7 +63,7 @@ def main():
     (RES / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
 
-    # Matrizes de confusão 2x2
+    # Matrizes de confusão
     fig, axes = plt.subplots(2, 2, figsize=(11, 10))
     for i, c in enumerate(CONFIGS):
         for j, s in enumerate(("validation", "robustness")):
@@ -112,7 +109,7 @@ def main():
     plt.savefig(FIG / "res_f1_by_class.png", dpi=110)
     plt.close()
 
-    # Exemplos visuais: proposta na robustez (acertos confiantes e erros mais confiantes)
+    # Exemplos de acertos e erros
     r = d[("proposal", "robustness")]
     ok = r[r.label == r.predicted_label].sort_values("confidence", ascending=False).groupby("label").head(1).head(6)
     bad = r[r.label != r.predicted_label].sort_values("confidence", ascending=False).head(12)

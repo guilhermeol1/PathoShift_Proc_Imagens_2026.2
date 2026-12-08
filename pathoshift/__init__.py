@@ -1,1 +1,1 @@
-"""PathoShift-CRC: pipeline de processamento e classificação de tiles histopatológicos."""
+"""PathoShift-CRC: classificação de tiles histopatológicos."""
